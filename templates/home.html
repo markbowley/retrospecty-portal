@@ -33,10 +33,18 @@
                     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                 </div>
                 <p class="small-note" >Submissions are not shared publicly, only used to research your report</p>
+                {% if teaser %}
+                <div class="teaser" aria-hidden="true">
+                    <div class="report teaser-report"><div class="email-header"></div><div class="report-inner">{{ teaser | safe }}</div></div>
+                </div>
+                <p class="teaser-tagline">Structural traps • failed companies • every case sourced</p>
+                {% endif %}
                 <button type="submit">{{ c.cta_label }}</button>
             </form>
-{% if c.price_label.strip() %}<p class="price">{{ c.price_label }} <strong>{{ c.price_now }}</strong> {{ c.price_note }}{% if c.price_was %} <s class="price-was">{{ c.price_was }}</s>{% endif %}</p>{% endif %}            {% if has_sample %}<a class="sample-link" href="/sample">{{ c.sample_link_label }}</a>{% endif %}
+            {% if has_sample %}<a class="sample-link" href="/sample">{% if teaser %}or read the sample report in full{% else %}{{ c.sample_link_label }}{% endif %}</a>{% endif %}
+{% if c.price_label.strip() %}<p class="price">{{ c.price_label }} <strong>{{ c.price_now }}</strong> {{ c.price_note }}{% if c.price_was %} <s class="price-was">{{ c.price_was }}</s>{% endif %}</p>{% endif %}
         </div>
+
               <div class="features">
             {% for f in c.features %}
             <div class="feature-card">

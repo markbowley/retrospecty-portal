@@ -87,6 +87,21 @@ def sample_markdown() -> str:
         return ""
 
 
+def markdown_to_html(source: str) -> str:
+    """Escape first so nothing in the report can inject HTML, then render the Markdown."""
+    import markdown
+    rendered = markdown.markdown(source.replace("&", "&amp;").replace("<", "&lt;"), extensions=["extra"])
+    return rendered.replace('<a href="javascript:', '<a href="#')
+
+
+def sample_teaser() -> str:
+    """The homepage teaser: the sample's opening (title, thesis, survival score),
+    cropped and faded under the form. Cuts at the second '## ' heading; if the
+    sample has no such shape, there is no teaser rather than a broken one."""
+    parts = re.split(r"(?m)^(?=## )", sample_markdown())
+    return markdown_to_html("".join(parts[:2])) if len(parts) >= 3 else ""
+
+
 def render(request: Request, name: str, title: str, status: int = 200, **context) -> HTMLResponse:
     """Render a template. The ?v= on the stylesheet changes whenever style.css does,
     so browsers pick up CSS edits straight away."""
@@ -116,20 +131,16 @@ def notify(text):
 @app.get("/", response_class=HTMLResponse)
 def landing_page(request: Request):
     return render(request, "home.html", f"{APP_NAME} — Startup pre-mortem reports",
-                  c=load_content(), has_sample=bool(sample_markdown().strip()))
+                  c=load_content(), has_sample=bool(sample_markdown().strip()),
+                  teaser=sample_teaser())
 
 
 @app.get("/sample", response_class=HTMLResponse)
 def sample_report(request: Request):
-    import markdown
-
     source = sample_markdown()
     if not source.strip():
         return card(request, "Sample report", "No sample yet", "Check back soon.", status=404)
-    # Escape first so nothing in the report can inject HTML, then render the Markdown.
-    rendered = markdown.markdown(source.replace("&", "&amp;").replace("<", "&lt;"), extensions=["extra"])
-    rendered = rendered.replace('<a href="javascript:', '<a href="#')
-    return render(request, "sample.html", f"Sample report — {APP_NAME}", report_html=rendered)
+    return render(request, "sample.html", f"Sample report — {APP_NAME}", report_html=markdown_to_html(source))
 
 
 @app.get("/about", response_class=HTMLResponse)
